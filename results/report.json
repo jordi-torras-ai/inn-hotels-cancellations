@@ -1,8 +1,6 @@
 {
   "test_cancellations": 1330,
   "test_mean_score": 0.14534126705850872,
-  "top_k": 653,
-  "top_k_hits": 357,
   "sha256": "d25e1d4680b2b91bcf5fd0a6b690f26c3bdfd52eb4e434e69018cb7bd60f6782",
   "input_rows": 36275,
   "cancelled": 11885,
@@ -38,30 +36,6 @@
     "auc": 0.801069256515252,
     "average_precision": 0.5152521446193509,
     "brier": 0.16489499623488715
-  },
-  "baseline_keep": {
-    "tn": 4102,
-    "fp": 0,
-    "fn": 1330,
-    "tp": 0,
-    "accuracy": 0.7551546391752577,
-    "precision": 0.0,
-    "recall": 0.0,
-    "auc": 0.5,
-    "average_precision": 0.24484536082474226,
-    "brier": 0.24484536082474226
-  },
-  "baseline_90_days": {
-    "tn": 3709,
-    "fp": 393,
-    "fn": 1070,
-    "tp": 260,
-    "accuracy": 0.7306701030927835,
-    "precision": 0.3981623277182236,
-    "recall": 0.19548872180451127,
-    "auc": 0.5498408991762683,
-    "average_precision": 0.2748170987136935,
-    "brier": 0.2693298969072165
   },
   "flagged_cancelled_nights": 344,
   "flagged_cancelled_value_eur": 67515.54,

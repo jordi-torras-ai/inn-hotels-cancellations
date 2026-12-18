@@ -2,7 +2,7 @@
 
 **AI as a Strategic Business Tool · Case 01 · Jordi Torras · EADA**
 
-Seven reservations cross the alert threshold on 12 July. The front desk has time for three calls. Which guests should the manager contact, and how much room revenue could earlier notice save?
+XGBoost combines booking details such as lead time, room rate, sales channel and guest history to score each reservation. On 12 July, seven bookings qualify for review. The front desk has time for three calls. Who should the manager contact first?
 
 **[Open the interactive case](https://jordi-torras-ai.github.io/inn-hotels-cancellations/)** · [Run the notebook in Google Colab](https://colab.research.google.com/github/jordi-torras-ai/inn-hotels-cancellations/blob/main/Hotel%20cancellations.ipynb) · [Download the full project](https://github.com/jordi-torras-ai/inn-hotels-cancellations/archive/refs/heads/main.zip)
 
@@ -14,7 +14,7 @@ The [interactive case](https://jordi-torras-ai.github.io/inn-hotels-cancellation
 
 1. **Explore the data.** In [Data](https://jordi-torras-ai.github.io/inn-hotels-cancellations/#data), compare cancellations by lead time, sales channel and special requests. Check how many bookings each rate represents.
 2. **Choose a threshold.** In [Results](https://jordi-torras-ai.github.io/inn-hotels-cancellations/#test), try 60%, 20% and 80%. Select each cell of the confusion matrix to see what the decision costs the hotel or the guest.
-3. **Run the front desk.** In [Decisions](https://jordi-torras-ai.github.io/inn-hotels-cancellations/#desk), start with 12 July 2018, a 60% threshold and no daily limit. Pick three guests. Set the daily call limit to three, then select **Reveal outcomes**. Did your choices match the model’s? **Export alerts** saves the filtered list without outcomes.
+3. **Run the front desk.** In [Decisions](https://jordi-torras-ai.github.io/inn-hotels-cancellations/#desk), start with 12 July 2018, a 60% threshold and no daily limit. Set the daily call limit to three to see the highest XGBoost scores for that day. Select **Reveal outcomes**. How many of those guests cancelled? **Export alerts** saves the filtered list without outcomes.
 4. **Try a new booking.** Select a booking ID. Change the price or lead time and watch the score update. Your changes leave the historical review list intact.
 5. **Make a recommendation.** In [Impact](https://jordi-torras-ai.github.io/inn-hotels-cancellations/#impact), adjust the share of extra nights resold, discount and cost per call. Choose a policy and explain what you would measure in a pilot.
 
@@ -63,20 +63,18 @@ Training checks the original CSV’s SHA-256 checksum and replaces the fitted mo
 | `model/cancellations.json` and `model/schema.json` | Saved XGBoost model, feature order and categories |
 | `results/manager_alerts.csv` | Historical review list with outcomes removed |
 | `results/test_predictions.csv` | All test scores and observed outcomes for evaluation |
-| `results/report.json` | Data checks, group totals, metrics, baselines and revenue exposure |
+| `results/report.json` | Data checks, group totals, XGBoost metrics and revenue exposure |
 
 ## What the model found
 
 The [Kaggle dataset](https://www.kaggle.com/datasets/mariyamalshatta/inn-hotels-group) contains 36,275 reservations. We excluded 37 invalid calendar dates and 78 zero-night stays from modelling. We trained on arrivals through May 2018, used June arrivals for early stopping and tested on 5,432 bookings made from July through September. We estimated booking dates by subtracting lead time from arrival dates.
 
-| Review policy | Bookings reviewed | Cancellations identified |
+| XGBoost alert settings | Bookings reviewed | Cancellations identified |
 | --- | ---: | ---: |
-| Booked at least 90 days ahead | 653 | 260 |
-| Highest XGBoost scores across the test period | 653 | 357 |
 | Score of at least 60% | 144 | 91 |
 | Score of at least 60%, up to three calls per day | 117 | 77 |
 
-The equal-workload comparison is retrospective. The daily limit simulates a decision the front desk could make each morning. The test ROC AUC was 0.801. At 60% with no daily cap, precision was 63.2% and recall was 6.8%. Mean risk was 14.5% while 24.5% of guests cancelled. Use scores for ranking and check calibration on fresh bookings before a rollout.
+Both settings use the same XGBoost scores. The daily limit determines how many guests the front desk can contact. The test ROC AUC was 0.801. At 60% with no daily cap, precision was 63.2% and recall was 6.8%. Mean risk was 14.5% while 24.5% of guests cancelled. Use scores for ranking and check calibration on fresh bookings before a rollout.
 
 The source ends in December 2018, limiting coverage of long-lead bookings. Verify that each input, especially special requests and price, was available when the guest booked.
 

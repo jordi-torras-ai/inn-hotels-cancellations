@@ -31,7 +31,7 @@
 <div><h2>When does a cancellation <em>cost money?</em></h2>
 <p class="lead">A guest cancels a three-night stay at €120 a night. That puts €360 of room revenue at risk. If the hotel resells all three nights at €100, the gap falls to €60 before fees.</p>
 <p>INN Hotels Group runs hotels in Portugal. Flexible cancellation terms help it compete with online booking platforms. A late cancellation can force a manager to discount the room, pay another commission or leave it empty.</p>
-<p>Cancellations have been rising for almost a year. In the last three months, inventory loss reached 18%. Managers already use rules of thumb to choose whom to call. Could a model help them find more cancellations with the same number of calls?</p></div>
+<p>Cancellations have been rising for almost a year. In the last three months, inventory loss reached 18%. INN wants to use a booking’s cancellation risk to decide which guests to contact first.</p></div>
 <aside class="ledger"><div class="tag">INN Hotels Group &nbsp; / &nbsp; Case brief</div>
 <div><strong>18%</strong><span>Peak share of room inventory left unsold after cancellations</span></div>
 <div><strong>$250k</strong><span>Estimated annual revenue loss at the start of the case</span></div>
@@ -63,7 +63,7 @@
 <section class="wrap chapter" id="data">
 <div class="eyebrow"><span>03</span> Exploratory data analysis</div>
 <h2>Which bookings <em>cancel most often?</em></h2>
-<p class="lead">Start with the complete file. Compare the share of bookings that cancelled within each group. A small group can have an extreme rate.</p>
+<p class="lead">Explore how cancellation rates vary across groups of past bookings. XGBoost uses the details of each new reservation together to estimate its risk.</p>
 <div class="metrics" id="rawMetrics"></div>
 <div id="dimensions" role="group" aria-label="Explore a booking attribute" class="tabs"></div>
 <div class="chartGrid">
@@ -80,7 +80,7 @@
 <section class="night" id="model"><div class="wrap chapter">
 <div class="eyebrow"><span>04</span> Building the model</div>
 <h2>What could we know <em>at booking?</em></h2>
-<div class="duo narrower"><p class="lead">XGBoost grows small decision trees in sequence. Each new tree corrects errors in the prediction so far. The combined result is a cancellation risk score from 0 to 1.</p>
+<div class="duo narrower"><p class="lead">XGBoost combines details such as lead time, room rate, sales channel and guest history. It builds a sequence of small decision trees. Each tree refines the previous prediction, giving each booking a risk score from 0 to 1.</p>
 <p>A tree can learn that a long lead time matters more for some sales channels than others. We label a cancelled reservation 1 and a kept reservation 0. Booking ID stays out of the model. We encode room type, meal plan and channel as yes/no columns and derive stay length, guest count and quoted value.</p></div>
 <div id="timeline" class="timeline"></div>
 <p class="fine">We infer booking date by subtracting lead time from arrival. On 1 July we know the outcomes of earlier arrivals. We set aside 7,965 existing bookings with later arrivals and 2,726 bookings made after September. The file ends in December 2018, so some long-lead bookings are absent.</p>
@@ -93,15 +93,12 @@
 <section class="wrap chapter" id="test">
 <div class="eyebrow"><span>05</span> Test results</div>
 <h2>Who gets a <em>call?</em></h2>
-<p class="lead">Of 5,432 previously unseen bookings, 1,330 cancelled. If we predicted every guest would keep their reservation, we’d be right 75.5% of the time and miss every cancellation.</p>
-<p>The average model score was 14.5%, while 24.5% of guests cancelled. Use the score to rank bookings. It understates the overall cancellation rate in this period.</p>
-<div class="compare"><div><span class="tag">Equal workload · 653 reviews</span><h3>How many cancellations would we find?</h3>
-<p>A simple rule flags anyone booking at least 90 days ahead. We gave the model the same number of reviews and took its highest scores across the test period.</p></div>
-<div id="ranking"></div></div>
+<p class="lead">XGBoost scored 5,432 new bookings. Of those, 1,330 cancelled. Adjust the alert threshold and daily call limit to see how many cancellations the front desk could catch.</p>
+<p>The average score was 14.5%, while 24.5% of bookings cancelled. The model underestimated risk overall. Use the scores to rank bookings for review.</p>
 <div class="lab" id="thresholdLab">
 <div class="threshold"><div><label for="cutoff">Alert threshold</label><output id="cutoffValue" for="cutoff"></output></div><div><input id="cutoff" type="range" min="0" max="100" step="5" value="60"><div class="scale"><span>More reviews</span><span>Fewer reviews</span></div></div>
 <div class="budget"><label for="maxCalls">Daily call limit</label><select id="maxCalls"></select></div><button class="subtle" id="reset">Reset policy</button></div>
-<p class="fine budgetNote">The score sets who qualifies. If the team has a daily limit, it reviews the highest scores first on each booking date. The matrix compares the final call list with the outcomes of all 5,432 bookings.</p>
+<p class="fine budgetNote">Bookings at or above the threshold qualify for review. When calls are limited, the highest scores on each booking date come first.</p>
 <div class="metrics" id="liveMetrics" aria-live="polite"></div>
 <div class="matrixGrid"><div><h3>Confusion matrix</h3><p class="fine">Each cell counts bookings. Select one to see the business consequence.</p>
 <table class="matrix"><caption class="sr">Actual outcome by model decision</caption>

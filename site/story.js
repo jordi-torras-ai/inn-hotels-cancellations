@@ -110,8 +110,6 @@ function predict(x){
  }
  return 1/(1+Math.exp(-z))
 }
-const rankBar=(name,v)=>`<div class="rankline"><span>${name}</span><i style="width:${pct(v/s.top_k,4)}"></i><b>${fmt(v)}</b></div>`;
-html('ranking',rankBar('90-day rule',s.baseline_90_days.tp)+rankBar('XGBoost',s.top_k_hits)+`<small>${s.top_k_hits-s.baseline_90_days.tp} additional cancellations identified at equal review volume. A correct alert does not guarantee a recovered sale.</small>`);
 const actual=s.test_cancellations,total=rows.length;
 text('calibration',`ROC AUC is ${s.test_metrics.auc.toFixed(3)}. In a random pair of one cancelled and one kept booking, the model ranks the cancelled one higher about ${pct(s.test_metrics.auc)} of the time, counting ties as half. But the mean score is ${pct(s.test_mean_score)} while ${pct(actual/total)} actually cancelled. The model underestimates risk overall.`);
 let bins='';

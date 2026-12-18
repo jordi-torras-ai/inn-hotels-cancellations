@@ -168,18 +168,14 @@ def train_case():
                       test.loc[risk < CUTOFF].sample(15, random_state=42)])
     demo[INPUTS].sample(frac=1, random_state=42).to_csv(ROOT / 'example_bookings.csv', index=False)
     hit = test.loc[(risk >= CUTOFF) & y.eq(1)]
-    # Use the same number of reviews for a retrospective ranking comparison.
-    k = int((test.lead_time >= 90).sum())
     report = dict(test_cancellations=int(y.sum()), test_mean_score=float(risk.mean()),
-                  top_k=k, top_k_hits=int(queue.iloc[:k].actual_cancelled.sum()),
                   sha256=SHA256, input_rows=len(df), cancelled=int(df.cancelled.sum()),
                   invalid_dates=int(df.arrival.isna().sum()), zero_nights=int(df.nights.eq(0).sum()),
                   zero_price=int(df.avg_price_per_room.eq(0).sum()),
                   training=len(train), validation=len(val), test=len(test), trees=trees,
                   feature_count=len(x_train.columns), threshold=CUTOFF,
                   validation_metrics=measures(val.cancelled,model.predict(xgb.DMatrix(x_val))),
-                  test_metrics=measures(y,risk), baseline_keep=measures(y,np.zeros(len(y))),
-                  baseline_90_days=measures(y,(test.lead_time>=90).astype(int)),
+                  test_metrics=measures(y,risk),
                   flagged_cancelled_nights=int(hit.nights.sum()),
                   flagged_cancelled_value_eur=round(float(hit.value_eur.sum()),2),
                   eda=explore(df))
