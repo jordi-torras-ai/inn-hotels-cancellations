@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.env.*
+classroom_alerts.csv
+classroom_model.json
+results/wider_review.csv
+results/my_predictions.csv

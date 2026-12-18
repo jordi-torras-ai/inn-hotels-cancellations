@@ -1,0 +1,7 @@
+* text=auto
+INNHotelsGroup.csv -text
+*.png binary
+*.woff2 binary
+index.html -diff linguist-generated=true
+model/cancellations.json linguist-generated=true
+results/*.csv linguist-generated=true

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Choose which hotel guests to contact using a live XGBoost model. Explore cancellation risk, staff capacity and room revenue in an interactive EADA case.">
+<title>Predicting hotel cancellations · INN Hotels Group · EADA</title>
+<style>@font-face{font-family:Inter;src:url(data:font/woff2;base64,{{FONT}}) format("woff2");font-weight:100 900;font-display:swap}
+{{STYLE}}</style>
+</head>
+<body>
+<a class="skip" href="#case">Skip to the case</a>
+<header><div class="top">
+<a class="brand" href="#start"><img alt="EADA Business School Barcelona" src="data:image/png;base64,{{LOGO}}"><span>AI as a Strategic Business Tool</span></a>
+<nav aria-label="Case sections"><a href="#case">Case</a><a href="#flow">Workflow</a><a href="#data">Data</a><a href="#model">Model</a><a href="#test">Results</a><a href="#desk">Decisions</a><a href="#impact">Impact</a></nav>
+<button id="menu" aria-label="Show chapters" aria-expanded="false">Chapters <span>⌄</span></button></div><div id="progress"></div></header>
+<main id="start">
+<section class="hero">
+<div class="intro">
+<div class="tag light">Case study 01 <i></i> Hospitality</div>
+<h1>Predicting <br>hotel<br><em>cancellations</em></h1>
+<p>INN Hotels Group has more reservations than its managers can check. Which guests should they contact first?</p>
+<div class="actions"><a class="button gold" href="#case">Start the case <b>↓</b></a><a class="under" href="#desk">Try the model <span>↗</span></a></div>
+<div class="byline">Jordi Torras <i></i> Online Master in Management</div>
+</div>
+<figure><img alt="An empty pair of loungers outside a seaside hotel at sunset" src="data:image/png;base64,{{IMAGE}}"></figure>
+</section>
+<section class="wrap chapter" id="case">
+<div class="eyebrow"><span>01</span> The business problem</div>
+<div class="duo">
+<div><h2>When does a cancellation <em>cost money?</em></h2>
+<p class="lead">A guest cancels a three-night stay at €120 a night. That puts €360 of room revenue at risk. If the hotel resells all three nights at €100, the gap falls to €60 before fees.</p>
+<p>INN Hotels Group runs hotels in Portugal. Flexible cancellation terms help it compete with online booking platforms. A late cancellation can force a manager to discount the room, pay another commission or leave it empty.</p>
+<p>Cancellations have been rising for almost a year. In the last three months, inventory loss reached 18%. Managers already use rules of thumb to choose whom to call. Could a model help them find more cancellations with the same number of calls?</p></div>
+<aside class="ledger"><div class="tag">INN Hotels Group &nbsp; / &nbsp; Case brief</div>
+<div><strong>18%</strong><span>Peak share of room inventory left unsold after cancellations</span></div>
+<div><strong>$250k</strong><span>Estimated annual revenue loss at the start of the case</span></div>
+<small>Fictional figures from the original teaching case, inspired by a real business problem.</small></aside>
+</div>
+<div class="question"><span>Manager’s brief</span><p>The front desk has time for only a few calls. Which reservations should it review, and what should it do if a guest doesn’t reply?</p></div>
+</section>
+<section class="tint" id="flow"><div class="wrap chapter">
+<div class="eyebrow"><span>02</span> The machine learning workflow</div>
+<h2>From reservation to <em>decision</em></h2>
+<p class="lead">Select a stage to see the question it answers, the work involved and what the team hands to the next person.</p>
+<div class="path" id="stages" role="group" aria-label="Workflow stages"></div>
+<div id="stageDetail" class="stageDetail" aria-live="polite"></div>
+<div class="sources duo"><div><h3>Where can the data come from?</h3>
+<p>At a hotel, booking systems send records to a database. Analysts join records by reservation ID, then extract a table through SQL or export a CSV or spreadsheet.</p>
+<p>Record the values as they stood when the guest booked. A later refund request would give the model the answer.</p>
+</div>
+<dl class="sourceList">
+<div><dt>Hotel website</dt><dd>Search dates, booking steps and channel</dd></div>
+<div><dt>Property systems</dt><dd>Room type, quoted rate, stay and guest history</dd></div>
+<div><dt>Travel agencies</dt><dd>Reservation terms, amendments and outcomes</dd></div>
+<div><dt>Guest feedback</dt><dd>Past reviews and survey themes</dd></div>
+<div><dt>Social media</dt><dd>Aggregate demand signals around events</dd></div>
+</dl></div>
+<div class="sourceLine"><div><span class="tag">Source for this exercise</span><h3>INN Hotels Group</h3>
+<p>Mariyam Al Shatta’s public Kaggle dataset contains one row per reservation. We use only this CSV. Web traffic, surveys and social posts are examples of other possible sources.</p></div>
+<div><a class="button" target="_blank" rel="noopener" href="https://www.kaggle.com/datasets/mariyamalshatta/inn-hotels-group">View on Kaggle <b>↗</b></a><small>INNHotelsGroup.csv · v1 · CC0</small></div></div>
+</div></section>
+<section class="wrap chapter" id="data">
+<div class="eyebrow"><span>03</span> Exploratory data analysis</div>
+<h2>Which bookings <em>cancel most often?</em></h2>
+<p class="lead">Start with the complete file. Compare the share of bookings that cancelled within each group. A small group can have an extreme rate.</p>
+<div class="metrics" id="rawMetrics"></div>
+<div id="dimensions" role="group" aria-label="Explore a booking attribute" class="tabs"></div>
+<div class="chartGrid">
+<div class="chartBox"><div class="chartHead"><strong id="chartLabel">Days before arrival</strong><span>Share cancelled</span><span>Bookings</span></div>
+<div id="bars"></div>
+<div class="legend"><span></span> All bookings <b id="overall"></b><small>Each bar runs from 0 to 100%</small></div></div>
+<aside class="insight" id="reading" aria-live="polite"></aside>
+</div>
+<details><summary>What did the data checks uncover?</summary><div class="detailText">
+<p>All 36,275 booking IDs are unique. The 19 columns contain no blank values. Different reservations can still have identical details, such as a tour group booking the same room type.</p>
+<p>We found 37 arrivals on 29 February 2018, an invalid date, and 78 stays with zero nights. These remain in the descriptive charts. We excluded them from modelling, leaving 36,160 valid stays. We kept the 545 zero-rate records in the source analysis and assigned no room revenue to a zero-rate stay.</p>
+<p>Arrival months cover July 2017 to December 2018, so the file includes two summers and only one spring. The comparisons describe this sample. They cannot establish why people cancelled.</p></div></details>
+</section>
+<section class="night" id="model"><div class="wrap chapter">
+<div class="eyebrow"><span>04</span> Building the model</div>
+<h2>What could we know <em>at booking?</em></h2>
+<div class="duo narrower"><p class="lead">XGBoost grows small decision trees in sequence. Each new tree corrects errors in the prediction so far. The combined result is a cancellation risk score from 0 to 1.</p>
+<p>A tree can learn that a long lead time matters more for some sales channels than others. We label a cancelled reservation 1 and a kept reservation 0. Booking ID stays out of the model. We encode room type, meal plan and channel as yes/no columns and derive stay length, guest count and quoted value.</p></div>
+<div id="timeline" class="timeline"></div>
+<p class="fine">We infer booking date by subtracting lead time from arrival. On 1 July we know the outcomes of earlier arrivals. We set aside 7,965 existing bookings with later arrivals and 2,726 bookings made after September. The file ends in December 2018, so some long-lead bookings are absent.</p>
+<div class="codeLayout">
+<div><div class="tag light">Inside the Python project</div><h3 id="codeTitle"></h3><p id="codeBody"></p><p id="codeExtra" class="fine"></p><button class="under dl">Download the Python project <span>↓</span></button></div>
+<div class="codeBox"><div class="codeHead"><div id="codeNav" role="group" aria-label="Python examples"></div><button id="copy">Copy</button></div>
+{{CODE}}</div></div>
+<details><summary>What would we verify before going live?</summary><div class="detailText">The CSV has a final status but no history of edits. We assume the quoted price, special requests, parking and other fields were known at booking. Audit those timestamps in the hotel system and retrain without any later information. The file has no guest identifier for separating repeat guests across samples. Check performance again on recent, complete booking cohorts at each property.</div></details>
+</div></section>
+<section class="wrap chapter" id="test">
+<div class="eyebrow"><span>05</span> Test results</div>
+<h2>Who gets a <em>call?</em></h2>
+<p class="lead">Of 5,432 previously unseen bookings, 1,330 cancelled. If we predicted every guest would keep their reservation, we’d be right 75.5% of the time and miss every cancellation.</p>
+<p>The average model score was 14.5%, while 24.5% of guests cancelled. Use the score to rank bookings. It understates the overall cancellation rate in this period.</p>
+<div class="compare"><div><span class="tag">Equal workload · 653 reviews</span><h3>How many cancellations would we find?</h3>
+<p>A simple rule flags anyone booking at least 90 days ahead. We gave the model the same number of reviews and took its highest scores across the test period.</p></div>
+<div id="ranking"></div></div>
+<div class="lab" id="thresholdLab">
+<div class="threshold"><div><label for="cutoff">Alert threshold</label><output id="cutoffValue" for="cutoff"></output></div><div><input id="cutoff" type="range" min="0" max="100" step="5" value="60"><div class="scale"><span>More reviews</span><span>Fewer reviews</span></div></div>
+<div class="budget"><label for="maxCalls">Daily call limit</label><select id="maxCalls"></select></div><button class="subtle" id="reset">Reset policy</button></div>
+<p class="fine budgetNote">The score sets who qualifies. If the team has a daily limit, it reviews the highest scores first on each booking date. The matrix compares the final call list with the outcomes of all 5,432 bookings.</p>
+<div class="metrics" id="liveMetrics" aria-live="polite"></div>
+<div class="matrixGrid"><div><h3>Confusion matrix</h3><p class="fine">Each cell counts bookings. Select one to see the business consequence.</p>
+<table class="matrix"><caption class="sr">Actual outcome by model decision</caption>
+<thead><tr><th scope="col">Actual ↓</th><th scope="col">Flag for review</th><th scope="col">No alert</th></tr></thead>
+<tbody><tr><th scope="row">Cancelled</th><td><button class="good" id="tp"></button></td><td><button class="bad" id="fn"></button></td></tr>
+<tr><th scope="row">Kept</th><td><button class="bad" id="fp"></button></td><td><button class="good" id="tn"></button></td></tr></tbody></table>
+</div><div class="errorPanel" id="consequence" aria-live="polite"></div></div>
+<div id="tradeoff"></div></div>
+<details><summary>How reliable are these risk scores?</summary><div class="detailText"><p id="calibration"></p><p>The model chose its number of trees using June arrivals. At 60% it caught 68.4% of cancellations in June, but just 6.8% in the later test. The populations differ. Many long-lead reservations had already been made before July. Treat the scores as a way to rank reviews, and check calibration on fresh data before rollout.</p><div id="reliability"></div></div></details>
+</section>
+<section class="tint" id="desk"><div class="wrap chapter">
+<div class="eyebrow"><span>06</span> The manager’s desk</div>
+<h2>Review the booking.<br><em>Keep the room.</em></h2>
+<p class="lead">Each morning, send the property manager a ranked list of new bookings that qualify for review within the daily call limit. Confirm plans politely, offer help with changes and prepare a waitlist. Release a room only after a confirmed cancellation.</p>
+<div class="deskTools"><div><label for="day">Booking date</label><select id="day"></select></div>
+<div><label for="deskCut">Alert threshold</label><select id="deskCut"></select></div>
+<div><label for="deskLimit">Daily call limit</label><select id="deskLimit"></select></div>
+<div class="spacer"></div><label class="toggle"><input id="reveal" type="checkbox"> Reveal outcomes</label>
+<button class="button" id="export">Export alerts <b>↓</b></button></div>
+<div class="queueMeta" id="queueMeta"></div>
+<div class="tableScroll" tabindex="0"><table id="queue"><caption class="sr">Flagged reservations ranked by cancellation risk</caption><thead><tr><th>Booking</th><th>Risk score</th><th id="actualHead">Outcome</th><th>Arrival</th><th>Nights</th><th>Room value</th><th>Booked</th><th>Channel</th></tr></thead><tbody></tbody></table></div>
+<div class="pager"><span id="pageCount"></span><button class="subtle" id="prev">← Previous</button><button class="subtle" id="next">Next →</button></div>
+<p class="fine">On 12 July 2018, seven bookings cleared 60%. Set a limit of three calls, then reveal outcomes. Select a booking ID to try it below. Swipe across the table on small screens. The date filter changes only the list and its export. The CSV excludes outcomes. Room value assumes one room per booking.</p>
+<div class="sandbox" id="sandbox">
+<div class="play"><div class="tag">Live XGBoost model</div>
+<h3>Try a different reservation</h3>
+<p id="example"></p>
+<form id="inputs"><label>Days ahead<input type="number" id="lead" min="0" max="443" required></label>
+<label>Rate per night (€)<input type="number" id="rate" min="0" max="540" step="0.01" required></label>
+<label>Special requests<select id="requests"></select></label>
+<label>Market segment<select id="market"></select></label>
+<label>Meal plan<select id="meal"></select></label>
+<label>Parking<select id="parking"><option value="0">No</option><option value="1">Yes</option></select></label></form>
+<div class="actions"><button id="restore" class="subtle">Restore booking</button><button id="random" class="under">Another booking ↗</button></div>
+</div>
+<div class="scorebox"><div class="tag light">Model score</div><div id="risk" aria-live="polite"></div>
+<div class="meter"><div id="fill"></div><span id="marker"></span></div>
+<div id="verdict"></div><p id="ref"></p><p class="fine">The saved trees run in this browser. Changing a field shows how the score responds. The daily limit applies when the desk ranks its full list. Editing this example leaves that list unchanged. A change in the score cannot establish what causes a cancellation.</p></div>
+</div>
+</div></section>
+<section class="wrap chapter" id="impact">
+<div class="eyebrow"><span>07</span> Inventory and revenue</div>
+<h2>What could earlier notice <em>be worth?</em></h2>
+<p class="lead">The dataset tells us which reservations cancelled. It does not record whether the hotel resold the rooms. Use the actual cancellations behind your alerts across all 92 test days to explore one possible outcome.</p>
+<div id="exposure" class="exposure"></div>
+<div class="scenario">
+<div class="assumptions"><div class="tag">Your assumptions</div>
+<label for="recovered">Extra room nights resold <output id="resVal"></output></label><input id="recovered" type="range" min="0" max="100" step="1" value="15">
+<label for="discount">Discount on the resale <output id="discVal"></output></label><input id="discount" type="range" min="0" max="100" step="5" value="20">
+<label for="cost">Cost per alert reviewed <output id="costVal"></output></label><input id="cost" type="range" min="0" max="30" step="1" value="2">
+<button class="under" id="resetMoney">Restore assumptions ↺</button></div>
+<div class="money" id="money" aria-live="polite"></div>
+</div>
+<p class="fine">Scenario for the test bookings in euros. We assume the same recovery fraction across affected nights, at the original rate less a discount. Review costs apply to every alert, including false alarms. Other operating costs, commissions and cancellation fees are outside this calculation.</p>
+<div class="storyEnd"><div><div class="tag">Original Colab · Illustrative figures</div><h3>How the fictional story ends</h3>
+<p>In the teaching case, managers start acting on alerts. Inventory loss falls from a peak near 18% to roughly 6%. Revenue rises by about $150,000 between two six-month periods.</p>
+<p>The case uses dollars. Those figures illustrate a possible outcome. The Kaggle data cannot establish that the alerts caused either change.</p></div>
+<div class="beforeAfter"><div><span>Inventory loss</span><strong>≈18% <i>→</i> ≈6%</strong><small>About 12 percentage points lower</small></div><div><span>Six-month revenue</span><strong>$700k <i>→</i> $850k</strong><small>+21.4% in the fictional scenario</small></div></div></div>
+<div class="final"><div class="tag light">Your decision</div><h3>Would you fund a pilot?</h3><p>Choose an alert threshold and a daily call budget. Explain how many calls this would take and how many cancellations you would miss. For a pilot, randomly assign eligible bookings to outreach or normal service. Compare unsold room nights and net revenue per eligible booking after the stay dates. Track complaints and staff time, and stop if guest harm increases or the extra revenue fails to cover costs.</p>
+<div class="actions"><a class="button gold" href="#thresholdLab">Revisit the threshold ↑</a><button class="under dl">Download project ↓</button></div></div>
+</section>
+</main>
+<footer><div class="wrap"><div><b>AI as a Strategic Business Tool</b><br>Case 01 · Jordi Torras · EADA</div>
+<div><a target="_blank" rel="noopener" href="https://colab.research.google.com/github/jordi-torras-ai/inn-hotels-cancellations/blob/main/Hotel%20cancellations.ipynb">Run in Google Colab ↗</a><a target="_blank" rel="noopener" href="https://www.kaggle.com/datasets/mariyamalshatta/inn-hotels-group">Data on Kaggle ↗</a><a target="_blank" rel="noopener" href="https://github.com/jordi-torras-ai/inn-hotels-cancellations">GitHub project ↗</a><a href="#start">Back to top ↑</a></div></div></footer>
+<noscript>Enable JavaScript to run the interactive XGBoost exercise.</noscript>
+<script type="application/json" id="dataPayload">{{DATA}}</script>
+<script type="application/octet-stream" id="package">{{ZIP}}</script>
+<script>{{BOOT}}</script>
+<!-- {{LICENSE}} -->
+</body></html>

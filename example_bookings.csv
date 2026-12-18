@@ -1,0 +1,21 @@
+Booking_ID,arrival_year,no_of_adults,no_of_children,no_of_weekend_nights,no_of_week_nights,required_car_parking_space,lead_time,arrival_month,arrival_date,repeated_guest,no_of_previous_cancellations,no_of_previous_bookings_not_canceled,avg_price_per_room,no_of_special_requests,type_of_meal_plan,room_type_reserved,market_segment_type
+INN28087,2018,2,1,0,1,0,28,7,29,0,0,0,119.0,0,Meal Plan 1,Room_Type 1,Online
+INN02000,2018,2,0,1,3,0,52,11,14,0,0,0,82.08,0,Meal Plan 1,Room_Type 4,Online
+INN13805,2018,1,0,0,3,0,37,10,13,0,0,0,95.0,0,Meal Plan 1,Room_Type 1,Offline
+INN04966,2018,2,2,1,2,0,26,9,19,0,0,0,232.33,0,Meal Plan 1,Room_Type 6,Online
+INN31112,2018,2,0,1,3,0,35,8,15,0,0,0,135.9,1,Meal Plan 1,Room_Type 1,Online
+INN03042,2018,2,0,0,2,1,23,9,6,0,0,0,118.0,1,Meal Plan 1,Room_Type 1,Online
+INN16075,2018,2,0,1,2,0,81,12,16,0,0,0,75.0,0,Meal Plan 1,Room_Type 1,Offline
+INN22634,2018,2,0,2,3,0,103,10,21,0,0,0,126.72,0,Meal Plan 1,Room_Type 4,Online
+INN15932,2018,2,0,2,1,0,57,10,30,0,0,0,103.8,1,Meal Plan 1,Room_Type 1,Online
+INN15234,2018,2,2,0,2,0,9,8,17,0,0,0,149.0,0,Meal Plan 1,Room_Type 5,Online
+INN31944,2018,2,0,2,1,0,34,9,25,0,0,0,117.0,2,Meal Plan 1,Room_Type 1,Online
+INN20070,2018,2,2,0,2,0,33,10,5,0,0,0,216.0,0,Meal Plan 1,Room_Type 6,Online
+INN35496,2018,2,0,2,3,0,39,8,28,0,0,0,100.62,0,Not Selected,Room_Type 1,Online
+INN30877,2018,2,0,1,2,0,31,9,16,0,0,0,75.0,0,Meal Plan 1,Room_Type 1,Offline
+INN13372,2018,2,2,0,1,0,12,8,19,0,0,0,220.0,0,Meal Plan 1,Room_Type 6,Online
+INN29676,2018,1,0,0,3,0,96,11,16,0,0,0,84.6,0,Meal Plan 1,Room_Type 1,Online
+INN16190,2018,2,1,1,2,0,57,11,11,0,0,0,112.2,2,Meal Plan 1,Room_Type 1,Online
+INN05521,2018,2,0,0,2,0,64,9,16,0,0,0,149.4,1,Meal Plan 1,Room_Type 4,Online
+INN04132,2018,2,0,0,2,0,3,7,8,0,0,0,139.0,0,Not Selected,Room_Type 1,Online
+INN08484,2018,1,0,2,2,0,20,9,18,0,0,0,90.0,0,Meal Plan 1,Room_Type 1,Offline
